@@ -115,13 +115,13 @@ test('Pago rechazado libera el horario', async () => {
   assert.equal(disp.estado, 'libre');
 });
 
-test('CP-04 · QR falsificado o alterado es rechazado', async () => {
+test('Seguridad · QR falsificado o alterado es rechazado', async () => {
   const r = await call('POST', '/acceso/validar', { token: 'CS1.CS-261210-ABCDEF.AAAAAAAAAAAAAAAAAAAAAA' }, staffToken);
   assert.equal(r.data.autorizado, false);
   assert.equal(r.data.motivo, 'qr_invalido');
 });
 
-test('CP-05 · QR de una reserva de otro día no abre la puerta', async () => {
+test('CP-08 · QR de una reserva de otro día no abre la puerta', async () => {
   const fecha = isoDay(2);
   const libre = (await call('GET', `/disponibilidad?fecha=${fecha}`, null, playerToken)).data.bloques.find((b) => b.estado === 'libre');
   const r = await call('POST', '/reservas', { fecha, horaInicio: libre.horaInicio }, playerToken);
