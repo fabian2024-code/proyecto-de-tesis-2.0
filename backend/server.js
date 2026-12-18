@@ -142,6 +142,9 @@ app.post('/api/v1/reservas/:codigo/pago', auth('player'), wrap(async (req, res) 
 app.post('/api/v1/reservas/:codigo/cancelar', auth(), wrap(async (req, res) => {
   res.json(await R.cancelarReserva(req.user, req.params.codigo));
 }));
+app.post('/api/v1/reservas/:codigo/liberar', auth('owner'), wrap(async (req, res) => {
+  res.json(await R.liberarReserva(req.user, req.params.codigo));
+}));
 app.get('/api/v1/reservas/mias', auth('player'), wrap(async (req, res) => res.json(await R.misReservas(req.user))));
 app.get('/api/v1/reservas', auth('owner', 'staff'), wrap(async (req, res) => {
   res.json(await R.reservasPorFecha(req.query.fecha || todayIso()));

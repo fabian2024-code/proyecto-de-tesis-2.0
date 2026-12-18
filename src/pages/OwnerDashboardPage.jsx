@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, CalendarDays, Lock, Save, Wallet } from 'lucide-react';
+import { BarChart3, CalendarDays, Lock, RotateCcw, Save, Wallet } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
 import { useLiveStream } from '../hooks/useLiveStream';
 import { ESTADO_RESERVA, canchaApi, formatClp, formatFecha, reservasApi, resumenApi, todayIso } from '../services/api';
@@ -64,6 +64,20 @@ export function OwnerDashboardPage() {
     }
   };
 
+  const LIBERABLES = ['pendiente_pago', 'confirmada', 'en_curso', 'no_asistio'];
+  const liberar = async (r) => {
+    if (!window.confirm(`¿Anular la reserva de las ${r.horaInicio} y dejar el horario libre? El QR dejará de funcionar y, si el turno está en curso, se apagarán las luces.`)) return;
+    setError('');
+    setAviso('');
+    try {
+      await reservasApi.liberar(r.codigo);
+      setAviso(`Reserva ${r.codigo} anulada. El horario de las ${r.horaInicio} quedó libre.`);
+      cargar();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const set = (k) => (e) => setTarifa((t) => ({ ...t, [k]: e.target.value }));
 
   return (
@@ -108,7 +122,7 @@ export function OwnerDashboardPage() {
             <p className={ui.cardSub}>No hay reservas para esta fecha.</p>
           ) : (
             <table className={ui.table}>
-              <thead><tr><th>Hora</th><th>Código</th><th>Jugador</th><th>Tarifa</th><th>Monto</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Hora</th><th>Código</th><th>Jugador</th><th>Tarifa</th><th>Monto</th><th>Estado</th><th></th></tr></thead>
               <tbody>
                 {reservas.map((r) => (
                   <tr key={r.codigo}>
@@ -118,6 +132,13 @@ export function OwnerDashboardPage() {
                     <td>{r.tipoTarifa}</td>
                     <td>{formatClp(r.precio)}</td>
                     <td><span className={`${ui.badge} ${ui[ESTADO_RESERVA[r.estado].tone]}`}>{ESTADO_RESERVA[r.estado].label}</span></td>
+                    <td>
+                      {LIBERABLES.includes(r.estado) && (
+                        <button type="button" className={ui.btnGhost} onClick={() => liberar(r)} title="Anular la reserva y liberar el horario">
+                          <RotateCcw size={14} /> Liberar
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

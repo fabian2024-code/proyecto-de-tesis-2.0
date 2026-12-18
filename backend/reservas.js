@@ -274,6 +274,29 @@ export async function cancelarReserva(user, codigo) {
   return mapReserva(rows[0]);
 }
 
+// El dueño anula una reserva y libera su horario (por ejemplo, para volver a
+// usar la cancha en el mismo bloque). Si el turno estaba en curso, apaga las luces.
+export async function liberarReserva(user, codigo) {
+  const { rows: prev } = await query(`SELECT estado FROM reserva WHERE codigo = $1`, [codigo]);
+  const { rows } = await query(
+    `UPDATE reserva SET estado = 'cancelada', bloqueo_expira_en = NULL
+     WHERE codigo = $1 AND estado IN ('pendiente_pago', 'confirmada', 'en_curso', 'no_asistio')
+     RETURNING *`,
+    [codigo]
+  );
+  if (!rows[0]) throw new HttpError(409, 'La reserva no existe o ya no se puede anular.');
+  const r = rows[0];
+  if (prev[0]?.estado === 'en_curso') {
+    try {
+      await sendCommand({ idCancha: r.id_cancha, tipo: 'luces', accion: 'apagar', origen: 'manual', idReserva: r.id_reserva, idUsuario: user?.sub });
+    } catch (e) {
+      console.error('[Liberar] No se pudo apagar las luces:', e.message);
+    }
+  }
+  broadcast('reserva', { codigo, fecha: r.fecha, estado: 'cancelada' });
+  return mapReserva(r);
+}
+
 export async function misReservas(user) {
   await expireHolds();
   const { rows } = await query(

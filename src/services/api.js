@@ -137,6 +137,7 @@ export const reservasApi = {
   crear: (fecha, horaInicio) => request('POST', '/reservas', { fecha, horaInicio }),
   pagar: (codigo, resultado) => request('POST', `/reservas/${codigo}/pago`, { resultado }),
   cancelar: (codigo) => request('POST', `/reservas/${codigo}/cancelar`),
+  liberar: (codigo) => request('POST', `/reservas/${codigo}/liberar`),
   mias: () => request('GET', '/reservas/mias'),
   porFecha: (fecha) => request('GET', `/reservas?fecha=${fecha}`),
   qr: (codigo) => request('GET', `/reservas/${codigo}/qr`),
